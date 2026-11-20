@@ -1,6 +1,6 @@
 import { UserModel } from 'common/core';
 import { BotScope, BotStatus } from 'common/enums';
-import { LlmModel } from './llm-model';
+import { AiModel } from './ai-model';
 
 export interface BotEntity {
   id: string;
@@ -31,7 +31,7 @@ export interface Bot extends BotEntity {
   followers?: number;
   createdAt?: number;
   updatedAt?: number;
-  llmModel: LlmModel;
+  aiModel: AiModel;
   isFollowed?: boolean;
   isOwn?: boolean;
 }

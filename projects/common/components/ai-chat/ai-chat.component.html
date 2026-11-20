@@ -12,7 +12,7 @@
   </ng-template>
   <ng-container *nzDrawerContent>
     <div class="chat-wrap">
-      @if (initialized()) {
+      @if (errorVisible()) {
         @if (!authChat() || userAiStatus() === 2) {
           <nz-alert nzBanner nzType="error" [nzMessage]="noAuthMessage"></nz-alert>
         }
@@ -146,20 +146,22 @@
         <div class="chat-form">
           <div class="chat-form-body">
             <div class="chat-input">
-          <textarea nz-input
-                    rows="1"
-                    [(ngModel)]="prompt"
-                    [disabled]="!isChatEnabled()"
-                    (keydown)="onKeyDown($event)"
-                    (input)="onPromptInput($event)"
-                    (compositionstart)="onCompositionStart()"
-                    (compositionend)="onCompositionEnd()"
-                    placeholder="Write a message..."></textarea>
+              <textarea nz-input
+                        rows="1"
+                        [(ngModel)]="prompt"
+                        [ngModelOptions]="{ standalone: true }"
+                        [disabled]="!isChatEnabled()"
+                        (keydown)="onKeyDown($event)"
+                        (input)="onPromptInput($event)"
+                        (compositionstart)="onCompositionStart()"
+                        (compositionend)="onCompositionEnd()"
+                        placeholder="Write a message..."></textarea>
             </div>
             <div class="chat-setting">
-              <div>
-                <div class="chat-effort"
+              <div nz-tooltip [nzTooltipTitle]="'Reasoning effort: ' + activeEffortName()">
+                <div class="chat-setting-item"
                      [class.active]="effortVisible()"
+                     [class.enabled]="!!activeEffort()"
                      [nzDisabled]="!isChatEnabled()"
                      nz-dropdown
                      nzTrigger="click"
@@ -167,7 +169,7 @@
                      [nzDropdownMenu]="menu"
                      (nzVisibleChange)="handleEffortVisibleChange($event)">
                   <fi-deep-thinking/>
-                  <span>深度思考</span>
+                  <span class="chat-setting-label">{{ activeEffortName() }}</span>
                   <nz-icon nzType="down"/>
                 </div>
                 <nz-dropdown-menu #menu="nzDropdownMenu">
@@ -184,11 +186,12 @@
                 </nz-dropdown-menu>
               </div>
               <button nz-button
+                      type="button"
                       class="chat-btn-send"
                       nzType="primary"
                       [nzLoading]="loading()"
                       [disabled]="!isChatEnabled() || loading() || !prompt().trim()"
-                      (click)="startChat()">
+                      (click)="sendStreamMessage()">
                 <nz-icon nzType="arrow-up"/>
               </button>
             </div>

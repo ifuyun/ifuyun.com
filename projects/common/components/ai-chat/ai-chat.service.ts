@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source';
-import { ApiService, ApiUrl, AppConfigService, AuthService, HttpResponseEntity, Message } from 'common/core';
+import { ApiService, ApiUrl, AppConfigService, AuthService, HttpResponseEntity } from 'common/core';
 import { ClipboardService } from 'ngx-clipboard';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ICON_COPIED, ICON_COPY } from './ai-chat.constant';
-import { AiMessage, ChatChunk, ChatFinish, StreamChatEvent, StreamChatParam } from './ai-chat.interface';
+import { AiMessage, AiStreamParamWithConversation } from './ai-chat.interface';
+import { aiRequest } from './ai-req';
 
 @Injectable({
   providedIn: 'root'
@@ -19,11 +19,11 @@ export class AiChatService {
   ) {}
 
   getPostAskUrl() {
-    return this.apiService.getApiUrl(ApiUrl.CHAT_POST_ASK);
+    return this.apiService.getApiUrl(ApiUrl.AI_POST_ASK);
   }
 
   getWallpaperAskUrl() {
-    return this.apiService.getApiUrl(ApiUrl.CHAT_WALLPAPER_ASK);
+    return this.apiService.getApiUrl(ApiUrl.AI_WALLPAPER_ASK);
   }
 
   getChatUsage(): Observable<{ limit: number; used: number }> {
@@ -34,107 +34,15 @@ export class AiChatService {
     return this.apiService.httpGet(ApiUrl.BOT_MESSAGES, { conversationId }).pipe(map((res) => res?.data || []));
   }
 
-  streamChat(payload: StreamChatParam, type: 'post' | 'wallpaper') {
-    return new Observable<StreamChatEvent>((subscriber) => {
-      const { conversationId, message, effort } = payload;
-      const chatUrl = type === 'post' ? this.getPostAskUrl() : this.getWallpaperAskUrl();
-      const ctrl = new AbortController();
-
-      fetchEventSource(chatUrl, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + this.authService.getToken()
-        },
-        body: JSON.stringify({
-          conversationId,
-          message,
-          effort,
-          appId: this.appConfigService.appId
-        }),
-        signal: ctrl.signal,
-        openWhenHidden: true,
-        onopen: async (response) => {
-          if (response.ok && response.headers.get('content-type') === EventStreamContentType) {
-            return;
-          }
-          throw new Error(response.status + ': ' + Message.DEFAULT_CHAT_ERROR_MESSAGE);
-        },
-        onmessage: (msg) => {
-          if (msg.event === 'error') {
-            let errMsg = '';
-            try {
-              const errData = JSON.parse(msg.data);
-              errMsg = errData.message || Message.DEFAULT_CHAT_ERROR_MESSAGE;
-            } catch {
-              errMsg = Message.DEFAULT_CHAT_ERROR_MESSAGE;
-            }
-            subscriber.next({
-              type: 'error',
-              message: errMsg
-            });
-            ctrl.abort();
-          } else if (msg.event === 'data') {
-            try {
-              if (msg.data) {
-                const botMsg: ChatChunk = JSON.parse(msg.data);
-                if (botMsg.choices.length > 0) {
-                  if (botMsg.choices[0].delta.reasoning_content) {
-                    subscriber.next({
-                      type: 'thinking',
-                      reasoningMessage: botMsg.choices[0].delta.reasoning_content
-                    });
-                  }
-                  if (botMsg.choices[0].delta.content) {
-                    subscriber.next({
-                      type: 'message',
-                      message: botMsg.choices[0].delta.content
-                    });
-                  }
-                }
-              }
-            } catch (e: any) {
-              subscriber.next({
-                type: 'error',
-                message: e.message || Message.DEFAULT_CHAT_ERROR_MESSAGE
-              });
-              ctrl.abort();
-            }
-          } else if (msg.event === 'finish') {
-            // finished
-            let messageId = '';
-            try {
-              if (msg.data) {
-                const finishMsg: ChatFinish = JSON.parse(msg.data);
-
-                messageId = finishMsg.messageId;
-              }
-            } catch {
-              messageId = '';
-            }
-            subscriber.next({
-              type: 'done',
-              messageId
-            });
-            ctrl.abort();
-          }
-        },
-        onerror: (err) => {
-          const errMsg = typeof err === 'string' ? err : err?.message || Message.DEFAULT_CHAT_ERROR_MESSAGE;
-
-          subscriber.next({
-            type: 'error',
-            message: errMsg
-          });
-          ctrl.abort();
-
-          throw err;
-        }
-      }).then(() => {
-        ctrl.abort();
-      });
-    });
+  streamChat(payload: AiStreamParamWithConversation, type: 'post' | 'wallpaper') {
+    return aiRequest(
+      { ...payload, appId: this.appConfigService.appId },
+      {
+        url: type === 'post' ? this.getPostAskUrl() : this.getWallpaperAskUrl(),
+        token: this.authService.getToken(),
+        timeout: 300_000
+      }
+    );
   }
 
   copyCode(e: MouseEvent) {

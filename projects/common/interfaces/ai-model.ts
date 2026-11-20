@@ -38,7 +38,7 @@ export interface LlmModelEntity {
   status: AiModelStatus;
 }
 
-export interface LlmModel extends LlmModelEntity {
+export interface AiModel extends LlmModelEntity {
   createdAt: number;
   updatedAt: number;
 }

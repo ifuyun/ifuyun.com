@@ -1,3 +1,4 @@
+import { AiConversationModel } from 'common/interfaces';
 import { MessageRole, MessageStatus, ReasoningEffort } from './ai-chat.enum';
 
 export interface AiMessage {
@@ -32,20 +33,34 @@ export interface ChatMessage {
   status?: 'done' | 'error';
 }
 
-export interface StreamChatParam {
-  conversationId: string;
+export interface AiRequestParam {
+  conversationId?: string;
+  targetId: string;
   message: string;
+  webSearch: boolean;
   effort?: ReasoningEffort;
+  providerId?: string;
+  modelId?: string;
+  appId?: string;
 }
 
-export interface StreamChatEvent {
-  type: 'thinking' | 'message' | 'done' | 'error';
-  message?: string;
-  reasoningMessage?: string;
-  messageId?: string;
+export type AiStreamParamWithConversation = AiRequestParam & Required<Pick<AiRequestParam, 'conversationId'>>;
+
+export interface AiRequestOptions {
+  url: string;
+  token: string | (() => string);
+  timeout?: number; // ms
+  fetch?: typeof fetch;
 }
 
-export interface ChatUsage {
+export type AiStreamEvent =
+  | { type: 'init'; conversation: AiConversationModel }
+  | { type: 'reasoning'; reasoningMessage: string }
+  | { type: 'content'; message: string }
+  | { type: 'done'; messageId: string }
+  | { type: 'error'; message: string };
+
+export interface AiUsage {
   // 问题tokens数
   prompt_tokens: number;
   // 回答tokens数，如果是流式消息，则是当前chunk的tokens数
@@ -54,7 +69,7 @@ export interface ChatUsage {
   total_tokens: number;
 }
 
-export interface ChatChunk {
+export interface AiResponseChunk {
   id: string;
   createdAt: number;
   model: string;
@@ -71,12 +86,12 @@ export interface ChatChunk {
     };
     index: number;
     finish_reason: string | null;
-    usage?: ChatUsage;
+    usage?: AiUsage;
   }[];
-  usage?: ChatUsage;
+  usage?: AiUsage;
 }
 
-export interface ChatFinish {
+export interface AiResponseFinish {
   reason: string;
   messageId: string;
 }

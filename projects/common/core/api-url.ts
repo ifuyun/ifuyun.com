@@ -89,11 +89,9 @@ export enum ApiUrl {
   BOT_MESSAGES = '/messages',
   BOT_MESSAGE_VOTE = '/messages/vote',
   BOT_MESSAGE_USAGE = '/messages/usage',
-  // chat
-  CHAT_STREAM = '/chat/stream',
-  CHAT_MESSAGE = '/chat/message',
-  CHAT_POST_ASK = '/chat/post-ask',
-  CHAT_WALLPAPER_ASK = '/chat/wallpaper-ask',
+  // AI
+  AI_POST_ASK = '/ai/post-ask',
+  AI_WALLPAPER_ASK = '/ai/wallpaper-ask',
   // tool
   TOOL_BASE64 = '/tool/base64',
   TOOL_MD5 = '/tool/md5',

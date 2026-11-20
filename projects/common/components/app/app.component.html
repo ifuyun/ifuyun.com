@@ -14,7 +14,7 @@
         <button nz-button nzType="primary" nzShape="circle" nzSize="large"><fi-stars/></button>
       </div>
       @if (chatVisible()) {
-        <lib-ai-chat [conversationId]="conversationId()"
+        <lib-ai-chat [(conversationId)]="conversationId"
                      [prompt]="chatPrompt()"
                      [post]="post()"
                      [wallpaper]="wallpaper()"

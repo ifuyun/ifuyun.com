@@ -236,17 +236,28 @@
     margin-top: 8px;
   }
 
-  .chat-effort {
+  @container (max-width: 450px) {
+    .chat-setting-label {
+      display: none;
+    }
+  }
+
+  .chat-setting-item {
     padding: 5px 8px;
     border-radius: 8px;
     cursor: pointer;
+
+    > :not(:last-child) {
+      margin-right: 4px;
+    }
 
     &:hover, &.active {
       background: #f5f5f5;
     }
 
-    > :not(:last-child) {
-      margin-right: 4px;
+    &.enabled {
+      background: #e6f7ff;
+      color: @primary-color;
     }
   }
 

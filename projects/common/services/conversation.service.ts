@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
 import { ApiService, ApiUrl } from 'common/core';
-import { AskAIParam, BotConversationModel } from 'common/interfaces';
+import { AskAIParam, AiConversationModel } from 'common/interfaces';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
-export class BotConversationService {
+export class ConversationService {
   constructor(private apiService: ApiService) {}
 
-  getConversation(id: string, targetId?: string): Observable<BotConversationModel> {
+  getConversation(id: string, targetId?: string): Observable<AiConversationModel> {
     return this.apiService
       .httpGet(ApiUrl.CONVERSATION, {
         id,

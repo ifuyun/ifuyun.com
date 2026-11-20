@@ -2,13 +2,13 @@ import { UserModel } from 'common/core';
 import { ConversationStatus } from 'common/enums';
 import { Bot } from './bot';
 
-export interface BotConversationEntity {
+export interface AiConversationEntity {
   id: string;
   title: string;
   botId: string;
 }
 
-export interface BotConversationModel extends BotConversationEntity {
+export interface AiConversationModel extends AiConversationEntity {
   userId: string;
   status: ConversationStatus;
   createdAt?: number;

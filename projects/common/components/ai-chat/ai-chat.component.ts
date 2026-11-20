@@ -18,9 +18,9 @@ import { ActivatedRoute } from '@angular/router';
 import { BaseComponent, DestroyService, Message, OptionEntity, ResponseCode, UserModel } from 'common/core';
 import { ConversationStatus, Permission, UserAiStatus } from 'common/enums';
 import { IconDeepThinkingComponent } from 'common/icons';
-import { Bot, BotConversationModel, PostVo, Wallpaper } from 'common/interfaces';
+import { AiConversationModel, Bot, PostVo, Wallpaper } from 'common/interfaces';
 import { SafeHtmlPipe } from 'common/pipes';
-import { BotConversationService, BotService, OptionService, UserService } from 'common/services';
+import { BotService, ConversationService, OptionService, UserService } from 'common/services';
 import { format, generateId } from 'common/utils';
 import { isEmpty } from 'lodash';
 import { marked } from 'marked';
@@ -34,10 +34,11 @@ import { NzImage, NzImageService } from 'ng-zorro-antd/image';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
+import { NzTooltipDirective } from 'ng-zorro-antd/tooltip';
 import { ClipboardModule } from 'ngx-clipboard';
 import { combineLatest, skipWhile, takeUntil } from 'rxjs';
 import { MessageRole, ReasoningEffort } from './ai-chat.enum';
-import { ChatMessage, StreamChatEvent, StreamChatParam } from './ai-chat.interface';
+import { type AiStreamEvent, AiStreamParamWithConversation, ChatMessage } from './ai-chat.interface';
 import { AiChatService } from './ai-chat.service';
 
 @Component({
@@ -55,7 +56,8 @@ import { AiChatService } from './ai-chat.service';
     ClipboardModule,
     NzButtonComponent,
     NzDropdownModule,
-    IconDeepThinkingComponent
+    IconDeepThinkingComponent,
+    NzTooltipDirective
   ],
   providers: [DestroyService, NzImageService],
   templateUrl: './ai-chat.component.html',
@@ -70,12 +72,12 @@ export class AiChatComponent extends BaseComponent implements OnInit {
   private readonly optionService = inject(OptionService);
   private readonly userService = inject(UserService);
   private readonly botService = inject(BotService);
-  private readonly botConversationService = inject(BotConversationService);
+  private readonly conversationService = inject(ConversationService);
   private readonly botChatService = inject(AiChatService);
 
   readonly conversationId = model<string>('');
-  readonly showAvatar = input<boolean>(true);
   readonly prompt = model<string>('');
+  readonly showAvatar = input<boolean>(false);
   readonly targetType = model<'post' | 'wallpaper'>('post');
   readonly post = input<PostVo | null>(null);
   readonly wallpaper = input<Wallpaper | null>(null);
@@ -89,23 +91,30 @@ export class AiChatComponent extends BaseComponent implements OnInit {
 
   readonly effortList: Array<{ label: string; value: ReasoningEffort }> = [
     { label: 'None', value: null },
+    { label: 'Minimal', value: 'minimal' },
     { label: 'Low', value: 'low' },
     { label: 'Medium', value: 'medium' },
     { label: 'High', value: 'high' },
-    { label: 'Max', value: 'xhigh' }
+    { label: 'X-high', value: 'xhigh' },
+    { label: 'Max', value: 'max' }
   ];
 
   readonly authChat = signal<boolean>(false);
   readonly isChatLimit = signal<boolean>(false);
-  readonly initialized = signal<boolean>(false);
+  readonly errorVisible = signal<boolean>(false);
   readonly loading = signal<boolean>(false);
   readonly messageLoading = signal<boolean>(false);
   readonly messages = signal<ChatMessage[]>([]);
-  readonly conversation = signal<BotConversationModel | null>(null);
+  readonly conversation = signal<AiConversationModel | null>(null);
   readonly bot = signal<Bot | null>(null);
   readonly avatarUrl = signal<string>('');
   readonly errorMessage = signal<string>(Message.DEFAULT_CHAT_ERROR_MESSAGE);
   readonly activeEffort = signal<ReasoningEffort>(null);
+  readonly activeEffortName = computed(() => {
+    const effort = this.activeEffort();
+
+    return this.effortList.find((item) => item.value === effort)!.label;
+  });
   readonly effortVisible = signal<boolean>(false);
 
   readonly userAiStatus = computed(() => {
@@ -115,20 +124,17 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     const conversation = this.conversation();
 
     if (conversation?.bot) {
-      return format(Message.USER_CHAT_MODEL_IS_DISABLED, conversation.bot.llmModel.displayName);
+      return format(Message.USER_CHAT_MODEL_IS_DISABLED, conversation.bot.aiModel.name);
     }
     return '';
   });
   readonly isChatModelEnabled = computed(() => {
     const conversation = this.conversation();
 
-    if (!conversation) {
-      return true;
+    if (conversation?.bot) {
+      return this.aiModels().includes(conversation.bot.aiModel.id);
     }
-    if (conversation.bot) {
-      return this.aiModels().includes(conversation.bot.llmModel.id);
-    }
-    return false;
+    return true;
   });
   readonly isChatEnabled = computed(() => {
     const conversation = this.conversation();
@@ -201,7 +207,12 @@ export class AiChatComponent extends BaseComponent implements OnInit {
         this.isChatLimit.set(chatUsage.limit >= 0 && chatUsage.used >= chatUsage.limit);
 
         this.initAuth();
-        this.getConversation();
+
+        if (this.conversationId()) {
+          this.getConversation();
+        } else {
+          this.initGreeting();
+        }
       });
   }
 
@@ -212,7 +223,7 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     if (key === 'enter' && !this.inputFlag() && !withCtrlKeys) {
       e.preventDefault();
 
-      this.startChat();
+      this.sendStreamMessage();
     }
   }
 
@@ -250,12 +261,15 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     this.effortVisible.set(visible);
   }
 
-  startChat() {
-    // 如果已经存在对话
-    if (this.conversationId()) {
-      this.sendStreamMessage();
+  closeChat() {
+    this.onClose.emit();
+  }
+
+  sendStreamMessage() {
+    if (!this.isChatEnabled() || this.loading()) {
       return;
     }
+
     const prompt = this.prompt().trim();
     if (!prompt) {
       this.message.warning('请输入内容');
@@ -266,6 +280,7 @@ export class AiChatComponent extends BaseComponent implements OnInit {
       this.message.warning(`${this.targetType() === 'post' ? '文章' : '壁纸'}不存在`);
       return;
     }
+
     const user = this.user();
     if (user?.aiStatus === UserAiStatus.DISABLED) {
       this.message.error(Message.USER_CHAT_BOT_IS_CLOSED);
@@ -276,42 +291,10 @@ export class AiChatComponent extends BaseComponent implements OnInit {
       return;
     }
 
-    this.botConversationService
-      .askAI({
-        targetId: this.targetId(),
-        targetType: this.targetType()
-      })
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res) => {
-        if (res.conversationId) {
-          this.conversationId.set(res.conversationId);
-          this.sendStreamMessage();
-        }
-      });
-  }
-
-  closeChat() {
-    this.onClose.emit();
-  }
-
-  sendStreamMessage() {
-    if (!this.isChatEnabled() || this.loading()) {
-      return;
-    }
-    if (!this.conversationId()) {
-      this.message.error('对话不存在');
-      return;
-    }
-    const prompt = this.prompt().trim();
-    if (!prompt) {
-      this.message.warning('请输入内容');
-      this.prompt.set('');
-      return;
-    }
-
     this.messages.update((messages) => [
       ...messages,
       {
+        id: generateId(),
         role: MessageRole.USER,
         content: prompt,
         createdAt: Date.now()
@@ -322,6 +305,7 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     this.messages.update((messages) => [
       ...messages,
       {
+        id: generateId(),
         role: MessageRole.ASSISTANT,
         content: '',
         reasoningContent: '',
@@ -333,9 +317,11 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     ]);
     this.scrollBottom();
 
-    const params: StreamChatParam = {
+    const params: AiStreamParamWithConversation = {
       conversationId: this.conversationId(),
-      message: prompt
+      targetId: this.targetId(),
+      message: prompt,
+      webSearch: false
     };
     const effort = this.activeEffort();
 
@@ -408,32 +394,45 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     this.authChat.set(!!permissions && permissions.includes(Permission.CONVERSATION_CHAT));
   }
 
+  private updateConversation(conversation: AiConversationModel) {
+    if (conversation.user) {
+      conversation.user.avatarUrl = this.userService.getUserAvatar(
+        conversation.user,
+        this.options()['avatar_default_type']
+      );
+    }
+
+    this.conversation.set(conversation);
+
+    this.bot.set(conversation.bot || null);
+    if (conversation.bot) {
+      this.avatarUrl.set(this.botService.getBotAvatar(conversation.bot));
+    }
+
+    this.errorVisible.set(true);
+  }
+
   private getConversation() {
     this.messageLoading.set(true);
-    this.botConversationService
+    this.conversationService
       .getConversation(this.conversationId(), this.targetId())
       .pipe(takeUntil(this.destroy$))
       .subscribe((res) => {
         if (res && res.id) {
-          if (res.user) {
-            res.user.avatarUrl = this.userService.getUserAvatar(res.user, this.options()['avatar_default_type']);
-          }
-          this.conversation.set(res);
-          this.conversationId.set(res.id);
+          this.updateConversation(res);
 
-          this.bot.set(res.bot || null);
-          this.avatarUrl.set(this.botService.getBotAvatar(res.bot));
-          this.initialized.set(true);
           // 快速开始对话时无需请求历史消息
           if (!this.prompt()) {
             this.getMessages();
           } else {
             this.messageLoading.set(false);
+
             this.sendStreamMessage();
           }
         } else {
           this.messageLoading.set(false);
           this.avatarUrl.set(this.botService.getBotAvatar());
+
           this.initGreeting();
         }
       });
@@ -441,6 +440,7 @@ export class AiChatComponent extends BaseComponent implements OnInit {
 
   private getMessages() {
     this.messageLoading.set(true);
+
     this.botChatService
       .getMessages(this.conversationId())
       .pipe(takeUntil(this.destroy$))
@@ -461,10 +461,12 @@ export class AiChatComponent extends BaseComponent implements OnInit {
             };
           })
         );
+
         if (this.isChatEnabled() && this.messages().length < 1) {
           this.initGreeting();
         }
-        this.scrollBottom();
+
+        this.scrollBottom(true);
       });
   }
 
@@ -525,8 +527,36 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     );
   }
 
-  private updateMessage(msg: StreamChatEvent) {
+  private updateMessage(msg: AiStreamEvent) {
     switch (msg.type) {
+      case 'init':
+        this.conversationId.set(msg.conversation.id);
+        this.updateConversation(msg.conversation);
+        break;
+      case 'reasoning':
+        this.messages.update((messages) => {
+          const last = messages.at(-1)!;
+
+          last.reasoningContent += msg.reasoningMessage || '';
+          last.reasoningHtml = this.parseMarkdown(<string>last.reasoningContent);
+          last.thinking = true;
+
+          return [...messages];
+        });
+        this.scrollBottom();
+        break;
+      case 'content':
+        this.messages.update((messages) => {
+          const last = messages.at(-1)!;
+
+          last.content += msg.message || '';
+          last.html = this.parseMarkdown(last.content);
+          last.thinking = false;
+
+          return [...messages];
+        });
+        this.scrollBottom();
+        break;
       case 'done':
         this.messages.update((messages) => {
           const last = messages.at(-1)!;
@@ -540,30 +570,6 @@ export class AiChatComponent extends BaseComponent implements OnInit {
           return [...messages];
         });
         this.loading.set(false);
-        this.scrollBottom();
-        break;
-      case 'thinking':
-        this.messages.update((messages) => {
-          const last = messages.at(-1)!;
-
-          last.reasoningContent += msg.reasoningMessage || '';
-          last.reasoningHtml = this.parseMarkdown(<string>last.reasoningContent);
-          last.thinking = true;
-
-          return [...messages];
-        });
-        this.scrollBottom();
-        break;
-      case 'message':
-        this.messages.update((messages) => {
-          const last = messages.at(-1)!;
-
-          last.content += msg.message || '';
-          last.html = this.parseMarkdown(last.content);
-          last.thinking = false;
-
-          return [...messages];
-        });
         this.scrollBottom();
         break;
       case 'error':

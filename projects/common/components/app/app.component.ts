@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, inject, model, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import {
   AppConfigService,
@@ -110,7 +110,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   readonly post = signal<PostVo | null>(null);
   readonly wallpaper = signal<Wallpaper | null>(null);
   readonly chatVisible = signal(false);
-  readonly conversationId = signal('');
+  readonly conversationId = model('');
   readonly chatPrompt = signal('');
   readonly wallpaperModalVisible = signal(false);
   readonly signinOptions = signal<SigninModalOptions>({
