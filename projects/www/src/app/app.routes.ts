@@ -6,6 +6,7 @@ import { OauthCallbackComponent } from './pages/auth/oauth-callback/oauth-callba
 import { SigninComponent } from './pages/auth/signin/signin.component';
 import { SignupConfirmComponent } from './pages/auth/signup-confirm/signup-confirm.component';
 import { SignupComponent } from './pages/auth/signup/signup.component';
+import { Game } from './pages/game/game';
 import { HomeComponent } from './pages/home/home.component';
 import { PageComponent } from './pages/page/page.component';
 import { SearchComponent } from './pages/search/search.component';
@@ -34,6 +35,11 @@ export const routes: Routes = [
     data: {
       centered: true
     }
+  },
+  {
+    path: 'game',
+    component: ContentLayoutComponent,
+    children: [{ path: '', pathMatch: 'full', component: Game }]
   },
   {
     path: 'tool',

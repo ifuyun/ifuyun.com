@@ -18,18 +18,20 @@ import {
   DestroyService,
   OptionEntity,
   PageIndexInfo,
-  PlatformService
+  PlatformService,
+  ResponseCode
 } from 'common/core';
 import { WallpaperLang } from 'common/enums';
 import { IconCalendarDateComponent } from 'common/icons';
 import { GameEntity, HotWallpaper, PostEntity, Wallpaper } from 'common/interfaces';
-import { CommonService, OptionService, PostService, WallpaperService } from 'common/services';
+import { CommonService, OptionService, PostService, UserService, WallpaperService } from 'common/services';
 import { isEmpty } from 'lodash';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { skipWhile, takeUntil } from 'rxjs';
 import { AdsenseComponent } from '../adsense/adsense.component';
+import { GameModalComponent } from '../game/game-modal/game-modal.component';
 import { GameService } from '../game/game.service';
 import { JigsawService } from '../jigsaw/jigsaw.service';
 import { SmartLinkComponent } from '../smart-link/smart-link.component';
@@ -43,7 +45,8 @@ import { SmartLinkComponent } from '../smart-link/smart-link.component';
     NzEmptyModule,
     AdsenseComponent,
     SmartLinkComponent,
-    IconCalendarDateComponent
+    IconCalendarDateComponent,
+    GameModalComponent
   ],
   providers: [DestroyService],
   templateUrl: './sider.component.html',
@@ -59,6 +62,7 @@ export class SiderComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly wallpaperService = inject(WallpaperService);
   private readonly gameService = inject(GameService);
   private readonly jigsawService = inject(JigsawService);
+  private readonly userService = inject(UserService);
 
   readonly siderEle = viewChild<ElementRef<HTMLElement>>('siderEle');
 
@@ -73,6 +77,9 @@ export class SiderComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly recentGames = signal<GameEntity[]>([]);
   readonly hotJigsaws = signal<Wallpaper[]>([]);
   readonly hotJigsawType = model('m');
+  readonly gameModalVisible = signal(false);
+  readonly activeGameId = signal('');
+
   readonly adsVisible = computed(() => {
     return (
       (!this.appConfigService.isDev && ['1', '0'].includes(this.options()['ads_flag'])) ||
@@ -82,6 +89,7 @@ export class SiderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly options = signal<OptionEntity>({});
   private readonly pageIndex = signal('');
+  private readonly isSignIn = signal(false);
 
   ngOnInit(): void {
     this.optionService.options$
@@ -140,6 +148,9 @@ export class SiderComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
       });
+    this.userService.user$.pipe(takeUntil(this.destroy$)).subscribe((user) => {
+      this.isSignIn.set(!!user.id);
+    });
   }
 
   ngAfterViewInit(): void {
@@ -167,6 +178,36 @@ export class SiderComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((res) => {
         this.hotJigsaws.set(res);
       });
+  }
+
+  play(id: string) {
+    if (!this.isSignIn()) {
+      this.showSigninModal();
+      return;
+    }
+
+    this.activeGameId.set(id);
+
+    if (this.gameService.isGameCached(id)) {
+      this.showGameModal();
+
+      return;
+    }
+
+    this.gameService
+      .checkPlay()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((res) => {
+        if (res.code === ResponseCode.SUCCESS) {
+          this.showGameModal();
+        } else {
+          this.showSigninModal();
+        }
+      });
+  }
+
+  closeGameModal() {
+    this.gameModalVisible.set(false);
   }
 
   private getHotPosts() {
@@ -221,6 +262,17 @@ export class SiderComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((res) => {
         this.recentGames.set(res);
       });
+  }
+
+  private showSigninModal() {
+    this.commonService.updateSigninOptions({
+      visible: true,
+      closable: true
+    });
+  }
+
+  private showGameModal() {
+    this.gameModalVisible.set(true);
   }
 
   private scrollHandler = () => {

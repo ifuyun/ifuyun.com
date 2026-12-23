@@ -74,16 +74,18 @@ export class MurmurhashComponent implements OnInit {
   }
 
   hash() {
-    if (!this.hashKey()) {
+    const hashKey = this.hashKey().trim();
+
+    if (!hashKey) {
       return;
     }
-    if (this.hashKey().length > this.maxHashKeyLength) {
-      this.message.error(
-        `MurmurHash Key 最大长度为 ${this.maxHashKeyLength} 字符，当前为 ${this.hashKey().length} 字符`
-      );
+    if (hashKey.length > this.maxHashKeyLength) {
+      this.message.error(`MurmurHash Key 最大长度为 ${this.maxHashKeyLength} 字符，当前为 ${hashKey.length} 字符`);
       return;
     }
+
     const hashSeed = this.hashSeed().trim();
+
     if (hashSeed && !/^[1-9]\d*$/i.test(hashSeed)) {
       this.message.error('MurmurHash Seed 应为正整数');
       return;
@@ -93,7 +95,8 @@ export class MurmurhashComponent implements OnInit {
       return;
     }
 
-    const result = murmurhash(this.hashKey(), hashSeed ? Number(hashSeed) : undefined);
+    const result = murmurhash(hashKey, hashSeed ? Number(hashSeed) : undefined);
+
     this.hashResult.set(result.toString());
   }
 

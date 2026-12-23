@@ -186,11 +186,14 @@ export class AiChatComponent extends BaseComponent implements OnInit {
     return this.user()?.aiModels || [];
   });
   private readonly targetId = computed(() => {
-    if (this.targetType() === 'post' && this.post()) {
-      return this.post()?.id || '';
+    const post = this.post();
+    const wallpaper = this.wallpaper();
+
+    if (this.targetType() === 'post' && post) {
+      return post.id || '';
     }
-    if (this.targetType() === 'wallpaper' && this.wallpaper()) {
-      return this.wallpaper()?.id || '';
+    if (this.targetType() === 'wallpaper' && wallpaper) {
+      return wallpaper.id || '';
     }
     return '';
   });

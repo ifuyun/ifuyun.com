@@ -51,8 +51,7 @@ export class HeaderComponent implements OnInit, AfterViewChecked {
   readonly searchTypeMap: Record<string, string> = {
     [SearchType.ALL]: '全站',
     [SearchType.POST]: '博客',
-    [SearchType.WALLPAPER]: '壁纸',
-    [SearchType.GAME]: '游戏'
+    [SearchType.WALLPAPER]: '壁纸'
   };
 
   readonly isSignIn = signal(false);
@@ -60,7 +59,6 @@ export class HeaderComponent implements OnInit, AfterViewChecked {
   readonly appInfo = signal<TenantAppVo | null>(null);
   readonly user = signal<UserModel | null>(null);
   readonly postCategories = signal<CategoryNode[]>([]);
-  readonly gameCategories = signal<CategoryNode[]>([]);
   readonly toolLinks = TOOL_LINKS;
   readonly keyword = model('');
   readonly searchType = model('all');
@@ -84,9 +82,6 @@ export class HeaderComponent implements OnInit, AfterViewChecked {
         }
       });
     this.categoryService.getCategories().subscribe((categories) => this.postCategories.set(categories));
-    this.categoryService
-      .getCategories(CategoryType.GAME)
-      .subscribe((categories) => this.gameCategories.set(categories));
     this.commonService.pageIndex$.pipe(takeUntil(this.destroy$)).subscribe((page) => {
       this.indexInfo.set(this.commonService.getPageIndexInfo(page));
     });

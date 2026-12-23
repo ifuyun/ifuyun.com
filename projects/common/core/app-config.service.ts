@@ -1,11 +1,9 @@
-import { Inject, Injectable } from '@angular/core';
-import { AppConfig, APP_CONFIG, AppDomainConfig } from './app-config.module';
+import { inject, Service } from '@angular/core';
+import { APP_CONFIG, AppConfig, AppDomainConfig } from './app-config.module';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class AppConfigService {
-  constructor(@Inject(APP_CONFIG) private config: AppConfig) {}
+  private readonly config = inject(APP_CONFIG);
 
   get appConfig(): AppConfig {
     return this.config;

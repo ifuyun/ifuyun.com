@@ -53,8 +53,8 @@ app.get('/sitemap.xml', async (req, res) => {
         priority: 1
       },
       {
-        url: environment.apps.game.url,
-        changefreq: EnumChangefreq.ALWAYS,
+        url: environment.apps.www.url + '/game',
+        changefreq: EnumChangefreq.DAILY,
         priority: 1
       },
       {

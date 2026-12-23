@@ -9,18 +9,12 @@
       @for (item of wallpaperResult(); track item.id; let i = $index) {
         <lib-wallpaper-item [wallpaper]="item" [mode]="ListMode.LIST" [index]="i"/>
       }
-    } @else if (searchType() === 'game') {
-      @for (item of gameResult(); track item.id; let i = $index) {
-        <lib-game-item [game]="item" [mode]="ListMode.LIST" [index]="i"/>
-      }
     } @else {
       @for (item of searchResult(); track item; let i = $index) {
         @if (item.type === 'post') {
           <lib-post-item [post]="$any(item.data)" [index]="i"/>
         } @else if (item.type === 'wallpaper') {
           <lib-wallpaper-item [wallpaper]="$any(item.data)" [mode]="ListMode.LIST" [index]="i"/>
-        } @else {
-          <lib-game-item [game]="$any(item.data)" [mode]="ListMode.LIST" [index]="i"/>
         }
       }
     }

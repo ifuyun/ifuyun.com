@@ -14,10 +14,6 @@ export const environment = {
     wallpaper: {
       port: 6003,
       url: 'http://localhost:6003'
-    },
-    game: {
-      port: 6005,
-      url: 'http://localhost:6005'
     }
   },
   appId: 'xxxxxxxxxxxxxxxx',
@@ -29,6 +25,6 @@ export const environment = {
   magazineUrl: 'https://www.struggleant.com',
   emulator: {
     basePath: '/assets/game/',
-    loaderPath: '/assets/game/loader.min.js'
+    loaderPath: '/assets/game/loader.js'
   }
 };

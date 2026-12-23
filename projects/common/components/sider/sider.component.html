@@ -69,8 +69,7 @@
         <ul>
           @for (game of recentGames(); track game.id) {
             <li>
-              <lib-a [href]="domains['game'].url + '/detail/' + game.id"
-                     [title]="game.title">{{ game.title }}</lib-a>
+              <a [title]="game.title" href="javascript:" (click)="play(game.id)">{{ game.title }}</a>
             </li>
           }
         </ul>
@@ -83,8 +82,7 @@
           @for (game of hotGames(); track game.id; let i = $index) {
             <li>
               <span class="hot-num">{{ i + 1 }}</span>
-              <lib-a [href]="domains['game'].url + '/detail/' + game.id"
-                     [title]="game.title">{{ game.title }}</lib-a>
+              <a [title]="game.title" href="javascript:" (click)="play(game.id)">{{ game.title }}</a>
             </li>
           }
         </ul>
@@ -139,3 +137,6 @@
     }
   </div>
 </aside>
+@if (gameModalVisible()) {
+  <lib-game-modal [gameId]="activeGameId()" (close)="closeGameModal()"/>
+}

@@ -1,7 +1,6 @@
 @let ai = appInfo();
 @let ii = indexInfo();
 @let pc = postCategories();
-@let gc = gameCategories();
 @if (!isMobile) {
   <header class="header-wrap">
     <div class="header">
@@ -70,47 +69,7 @@
           </div>
         </li>
         <li [class.active]="ii?.isGame">
-          <lib-a [href]="domains['game'].url" title="游戏">
-            <span>游戏</span>
-            @if (gc.length > 0) {
-              <span class="nav-arrow"></span>
-            }
-          </lib-a>
-          @if (gc.length > 0) {
-            <div class="sub-nav-wrap">
-              <div class="sub-nav-list">
-                <ul>
-                  @for (category of gc; track category.id) {
-                    <li>
-                      <lib-a class="sub-nav-link"
-                             [href]="domains['game'].url + '/category/' + category.slug"
-                             [title]="category.description">
-                        <span>{{ category.name }}</span>
-                        @if (!category.isLeaf) {
-                          <span class="sub-nav-arrow"></span>
-                        }
-                      </lib-a>
-                      @if (!category.isLeaf) {
-                        <div class="child-nav-wrap">
-                          <div class="child-nav-list">
-                            <ul>
-                              @for (subCategory of category.children; track subCategory.id) {
-                                <li>
-                                  <lib-a class="child-nav-link"
-                                         [href]="domains['game'].url + '/category/' + subCategory.slug"
-                                         [title]="subCategory.description">{{ subCategory.name }}</lib-a>
-                                </li>
-                              }
-                            </ul>
-                          </div>
-                        </div>
-                      }
-                    </li>
-                  }
-                </ul>
-              </div>
-            </div>
-          }
+          <lib-a [href]="domains['www'].url + '/game'" title="游戏"><span>游戏</span></lib-a>
         </li>
         <li>
           <a [href]="magazineUrl" target="_blank" title="过刊阅读平台">杂志</a>
@@ -139,7 +98,6 @@
               <nz-option nzLabel="全站" nzValue="all"/>
               <nz-option nzLabel="博客" nzValue="post"/>
               <nz-option nzLabel="壁纸" nzValue="wallpaper"/>
-              <nz-option nzLabel="游戏" nzValue="game"/>
             </nz-select>
             <input nz-input
                    type="text"
@@ -196,7 +154,6 @@
                 <nz-option nzLabel="全站" nzValue="all"/>
                 <nz-option nzLabel="博客" nzValue="post"/>
                 <nz-option nzLabel="壁纸" nzValue="wallpaper"/>
-                <nz-option nzLabel="游戏" nzValue="game"/>
               </nz-select>
               <input nz-input
                      #mSearchInput

@@ -3,7 +3,6 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   BreadcrumbComponent,
-  GameItemComponent,
   MakeMoneyComponent,
   PaginationComponent,
   PostItemComponent,
@@ -20,13 +19,7 @@ import {
   UserAgentService
 } from 'common/core';
 import { ListMode, SearchType } from 'common/enums';
-import {
-  AllSearchResponse,
-  GameSearchResponse,
-  PostSearchResponse,
-  TenantAppVo,
-  WallpaperSearchResponse
-} from 'common/interfaces';
+import { AllSearchResponse, PostSearchResponse, TenantAppVo, WallpaperSearchResponse } from 'common/interfaces';
 import { CommonService, OptionService, TenantAppService } from 'common/services';
 import { isEmpty, uniq } from 'lodash';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
@@ -41,7 +34,6 @@ import { SearchService } from './search.service';
     PaginationComponent,
     PostItemComponent,
     WallpaperItemComponent,
-    GameItemComponent,
     MakeMoneyComponent
   ],
   providers: [DestroyService],
@@ -66,7 +58,6 @@ export class SearchComponent implements OnInit {
   readonly searchResult = signal<AllSearchResponse[]>([]);
   readonly postResult = signal<PostSearchResponse[]>([]);
   readonly wallpaperResult = signal<WallpaperSearchResponse[]>([]);
-  readonly gameResult = signal<GameSearchResponse[]>([]);
   readonly paginationUrl = '/search';
   readonly paginationParams = computed(() => {
     return {
@@ -84,9 +75,9 @@ export class SearchComponent implements OnInit {
   private readonly searchTypeDesc = computed(() => {
     const typeMap: Record<string, string> = {
       [SearchType.POST]: '博客',
-      [SearchType.WALLPAPER]: '壁纸',
-      [SearchType.GAME]: '游戏'
+      [SearchType.WALLPAPER]: '壁纸'
     };
+
     return this.searchType() ? typeMap[<string>this.searchType()] : '全站';
   });
 
@@ -105,9 +96,7 @@ export class SearchComponent implements OnInit {
         this.keyword.set(qp.get('keyword')?.trim() || '');
 
         const searchType = <Exclude<SearchType, SearchType.ALL>>qp.get('type')?.trim() || '';
-        this.searchType.set(
-          [SearchType.POST, SearchType.WALLPAPER, SearchType.GAME].includes(<SearchType>searchType) ? searchType : ''
-        );
+        this.searchType.set([SearchType.POST, SearchType.WALLPAPER].includes(<SearchType>searchType) ? searchType : '');
         this.pageIndex.set(searchType ? `${searchType}-search` : 'search');
 
         this.updatePageIndex();
@@ -117,6 +106,7 @@ export class SearchComponent implements OnInit {
         if (!this.keyword()) {
           throw new CustomError(Message.SEARCH_KEYWORD_IS_NULL, HttpStatusCode.BadRequest);
         }
+
         this.search();
       });
   }
@@ -130,6 +120,7 @@ export class SearchComponent implements OnInit {
       keyword: this.keyword(),
       page: this.page()
     };
+
     if (this.searchType() === SearchType.POST) {
       this.searchService
         .searchPosts(param)
@@ -144,14 +135,6 @@ export class SearchComponent implements OnInit {
         .pipe(takeUntil(this.destroy$))
         .subscribe((res) => {
           this.wallpaperResult.set(res.list);
-          this.initData(res.page, res.total);
-        });
-    } else if (this.searchType() === SearchType.GAME) {
-      this.searchService
-        .searchGames(param)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe((res) => {
-          this.gameResult.set(res.list);
           this.initData(res.page, res.total);
         });
     } else {
@@ -179,10 +162,12 @@ export class SearchComponent implements OnInit {
 
     if (this.page() > 1) {
       titles.unshift(`第${this.page()}页`);
+
       if (description) {
         description += `(第${this.page()}页)`;
       }
     }
+
     description += '。';
     description += this.appInfo()!.description;
 
@@ -201,6 +186,7 @@ export class SearchComponent implements OnInit {
       this.breadcrumbService.updateBreadcrumbs([]);
       return;
     }
+
     const breadcrumbs: BreadcrumbEntity[] = [
       {
         label: `${this.searchTypeDesc()}搜索`,
@@ -220,6 +206,7 @@ export class SearchComponent implements OnInit {
         isHeader: true
       }
     ];
+
     if (this.page() > 1) {
       breadcrumbs.push({
         label: `第${this.page()}页`,

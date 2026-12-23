@@ -30,14 +30,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Deploying game...
-npm run deploy:zip:game
-if errorlevel 1 (
-    echo Error during deploy:zip:game
-    popd
-    exit /b 1
-)
-
 popd
 echo All done. ^_-
 endlocal

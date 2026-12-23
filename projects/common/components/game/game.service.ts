@@ -53,14 +53,12 @@ export class GameService {
     return this.apiService.httpGet(ApiUrl.GAME_RELATED, param).pipe(map((res) => res?.data || []));
   }
 
-  getGameById(id: string, ref?: string): Observable<Game> {
-    const payload: Record<string, any> = {
-      id
-    };
-    if (ref?.trim()) {
-      payload['ref'] = ref;
-    }
-    return this.apiService.httpGet(ApiUrl.GAME, payload).pipe(map((res) => res?.data));
+  getGameById(id: string): Observable<Game> {
+    return this.apiService
+      .httpGet(ApiUrl.GAME, {
+        id
+      })
+      .pipe(map((res) => res?.data));
   }
 
   getGameROM(id: string): Observable<Blob> {

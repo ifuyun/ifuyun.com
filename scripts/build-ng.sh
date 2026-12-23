@@ -22,9 +22,6 @@ npm run build:ng:blog
 echo -e "Building wallpaper..."
 npm run build:ng:wallpaper
 
-echo -e "Building game..."
-npm run build:ng:game
-
 echo -e "All done. ^_-"
 
 exit 0

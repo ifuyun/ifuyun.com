@@ -9,7 +9,6 @@ export * from './content-layout/content-layout.component';
 export * from './footer/footer.component';
 export * from './game/game.constant';
 export * from './game/game.service';
-export * from './game/game-item/game-item.component';
 export * from './game/game-modal/game-modal.component';
 export * from './header/header.component';
 export * from './header/tool.constant';

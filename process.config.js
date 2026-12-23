@@ -11,14 +11,6 @@ module.exports = {
     {
       name: 'wallpaper.ifuyun.com',
       script: './dist/wallpaper/server/server.mjs'
-    },
-    {
-      name: 'jigsaw.ifuyun.com',
-      script: './dist/jigsaw/server/server.mjs'
-    },
-    {
-      name: 'game.ifuyun.com',
-      script: './dist/game/server/server.mjs'
     }
   ]
 };

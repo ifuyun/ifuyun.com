@@ -1,0 +1,71 @@
+<lib-breadcrumb/>
+<div class="game" [class.p-game]="!isMobile" [class.m-game]="isMobile">
+  <header>
+    <h1>
+      <a routerLink="/game" title="游戏" rel="bookmark">游戏</a>
+    </h1>
+  </header>
+  <form>
+    <nz-input-search nzAllowClear (nzSearch)="search($event)" [nzLoading]="loading()">
+      <input nz-input
+             nzSize="large"
+             type="text"
+             name="keyword"
+             [ngModel]="keyword()"
+             [maxLength]="maxKeywordLength"
+             placeholder="搜索游戏（支持全文搜索）"
+             autocomplete="off"/>
+    </nz-input-search>
+  </form>
+  @if (games().length > 0) {
+    <div class="game-result">
+      <div class="game-list">
+        <div class="game-item">
+          <div class="game-index">序号</div>
+          <div class="game-title">游戏</div>
+          <div class="game-actions">操作</div>
+        </div>
+        @for (game of games(); track game.id; let i = $index) {
+          <div class="game-item">
+            <div class="game-index">{{ (page() - 1) * pageSize() + i + 1 }}</div>
+            <div class="game-title" [title]="game.title">{{ game.title }}</div>
+            <div class="game-actions">
+              <div class="game-action"><a href="javascript:" (click)="play(game.id)">在线玩</a></div>
+              <div class="game-action"><a href="javascript:" (click)="download(game.id)">下载</a></div>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="game-pagination">
+        <nz-pagination [nzSimple]="isMobile"
+                       [nzPageIndex]="page()"
+                       [nzTotal]="total()"
+                       [nzPageSize]="pageSize()"
+                       nzAlign="end"
+                       (nzPageIndexChange)="gotoPage($event)"/>
+      </div>
+    </div>
+  }
+  <h2 class="game-header">游戏说明</h2>
+  <div class="game-description">
+    <ol>
+      <li>
+        <p>本站收录万余款游戏，包括：</p>
+        <ul>
+          <li><p><strong>任天堂系列</strong>：红白机（FC/NES）、超级任天堂（SFC/SNES）、任天堂N64、Game Boy Color、Game Boy、Game Boy Advance、任天堂NDS、Virtual Boy</p></li>
+          <li><p><strong>索尼系列</strong>：PlayStation、PlayStation 2</p></li>
+          <li><p><strong>世嘉系列</strong>：Sega Mega Drive、Sega Saturn、Sega Game Gear、Sega Master System</p></li>
+          <li><p><strong>SNK系列</strong>：Neo Geo Pocket Color、Neo Geo Pocket</p></li>
+          <li><p><strong>Atari系列</strong>：Atari 2600、Atari 5200、Atari 7800、Atari Lynx、Atari Jaguar</p></li>
+          <li><p><strong>万代系列</strong>：Wanderswan Color、Wanderswan</p></li>
+          <li><p><strong>NEC系列</strong>：PC Engine TurboGrafx-16</p></li>
+        </ul></li>
+      <li><p>输入关键词、点击搜索（支持全文搜索），即可在搜索结果中进行游戏、下载，查询内容最大输入长度为 {{ maxKeywordLength }} 字符。</p></li>
+      <li><p>本站提供的资源仅供学习交流使用，如有进一步需求，请支持、购买正版。</p></li>
+    </ol>
+  </div>
+</div>
+<lib-make-money/>
+@if (gameModalVisible()) {
+  <lib-game-modal [gameId]="activeGameId()" (close)="closeGameModal()"/>
+}

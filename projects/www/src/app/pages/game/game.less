@@ -1,0 +1,152 @@
+@import "common/components/styles/variables";
+
+.game {
+  @game-border-color: #d9d9d9;
+
+  border: 1px solid var(--primary-border-color);
+  border-radius: @primary-border-radius;
+
+  header {
+    margin-bottom: @content-margin;
+    text-align: center;
+
+    h1 {
+      line-height: 32px;
+      font-size: 20px;
+      font-weight: normal;
+
+      > a {
+        color: var(--base-font-color);
+
+        &:hover {
+          color: @primary-color-hover;
+        }
+      }
+    }
+  }
+
+  .game-header {
+    padding-left: 12px;
+    border-left: 4px solid var(--primary-color);
+    font-size: @header-font-size;
+    font-weight: 600;
+    line-height: 24px;
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .game-description {
+    ol, ul {
+      padding-left: 2.2em;
+      line-height: @post-line-height;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    ul {
+      list-style: disc;
+    }
+  }
+
+  .game-result {
+
+  }
+
+  .game-list {
+    border: 1px solid @game-border-color;
+    border-radius: @primary-border-radius;
+
+  }
+
+  .game-item {
+    display: flex;
+    justify-content: space-between;
+    line-height: 32px;
+
+    &:first-child {
+      background: #fafafa;
+    }
+
+    &:not(:last-child) {
+      border-bottom: 1px solid @game-border-color;
+    }
+
+    > div {
+      padding: 4px 8px;
+    }
+
+    .game-index {
+      flex-basis: 50px;
+      flex-grow: 0;
+      flex-shrink: 0;
+      text-align: right;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .game-title {
+      flex-grow: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .game-actions {
+      display: flex;
+      flex-basis: 120px;
+      flex-grow: 0;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .game-action {
+      &:not(:last-child)::after {
+        content: "";
+        display: inline-block;
+        position: relative;
+        top: -0.06em;
+        height: 0.9em;
+        margin: 0 8px;
+        border-left: 1px solid rgba(0, 0, 0, 0.06);
+        vertical-align: middle;
+      }
+    }
+  }
+
+  .game-pagination {
+
+  }
+}
+
+.p-game {
+  padding: @primary-padding;
+
+  .game-header, .game-result {
+    margin: @content-margin 0;
+  }
+
+  .game-pagination {
+    margin-top: @content-margin;
+  }
+}
+
+.m-game {
+  padding: @m-content-padding;
+
+  .game-header, .game-result {
+    margin: @m-content-margin 0;
+  }
+
+  .game-pagination {
+    margin-top: @m-content-margin;
+  }
+}

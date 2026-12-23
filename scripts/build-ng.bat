@@ -46,14 +46,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Building game...
-call npm run build:ng:game
-if errorlevel 1 (
-    echo Error during build:game
-    popd
-    exit /b 1
-)
-
 popd
 echo All done. ^_-
 endlocal

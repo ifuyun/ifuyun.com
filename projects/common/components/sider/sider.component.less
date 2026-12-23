@@ -101,6 +101,18 @@
             --lib-a-color: @primary-color-hover;
           }
         }
+
+        > a {
+          color: var(--base-font-color);
+
+          &:hover {
+            color: @primary-color-hover;
+          }
+
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
       }
     }
 
