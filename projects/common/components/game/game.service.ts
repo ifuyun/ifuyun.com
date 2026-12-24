@@ -79,10 +79,6 @@ export class GameService {
       .pipe(map((res) => res?.data || {}));
   }
 
-  checkPlay(): Observable<HttpResponseEntity> {
-    return this.apiService.httpGet(ApiUrl.GAME_CHECK_PLAY, {}, true).pipe(map((res) => res || {}));
-  }
-
   getGameDownloadUrl(id: string): Observable<string> {
     return this.apiService
       .httpGet(

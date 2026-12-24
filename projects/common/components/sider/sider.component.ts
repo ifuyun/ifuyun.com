@@ -188,22 +188,7 @@ export class SiderComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.activeGameId.set(id);
 
-    if (this.gameService.isGameCached(id)) {
-      this.showGameModal();
-
-      return;
-    }
-
-    this.gameService
-      .checkPlay()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res) => {
-        if (res.code === ResponseCode.SUCCESS) {
-          this.showGameModal();
-        } else {
-          this.showSigninModal();
-        }
-      });
+    this.showGameModal();
   }
 
   closeGameModal() {

@@ -69,7 +69,10 @@
         <ul>
           @for (game of recentGames(); track game.id) {
             <li>
-              <a [title]="game.title" href="javascript:" (click)="play(game.id)">{{ game.title }}</a>
+              <a [title]="game.title"
+                 href="javascript:"
+                 (click)="play(game.id)"
+                 data-google-vignette="false">{{ game.title }}</a>
             </li>
           }
         </ul>
@@ -82,7 +85,10 @@
           @for (game of hotGames(); track game.id; let i = $index) {
             <li>
               <span class="hot-num">{{ i + 1 }}</span>
-              <a [title]="game.title" href="javascript:" (click)="play(game.id)">{{ game.title }}</a>
+              <a [title]="game.title"
+                 href="javascript:"
+                 (click)="play(game.id)"
+                 data-google-vignette="false">{{ game.title }}</a>
             </li>
           }
         </ul>

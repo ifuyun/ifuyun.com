@@ -11,7 +11,6 @@ import {
   MessageService,
   MetaService,
   OptionEntity,
-  ResponseCode,
   UserAgentService
 } from 'common/core';
 import { FavoriteLink, GameSearchResponse, TenantAppVo } from 'common/interfaces';
@@ -138,22 +137,7 @@ export class Game implements OnInit {
 
     this.activeGameId.set(id);
 
-    if (this.gameService.isGameCached(id)) {
-      this.showGameModal();
-
-      return;
-    }
-
-    this.gameService
-      .checkPlay()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res) => {
-        if (res.code === ResponseCode.SUCCESS) {
-          this.showGameModal();
-        } else {
-          this.showSigninModal();
-        }
-      });
+    this.showGameModal();
   }
 
   download(id: string) {

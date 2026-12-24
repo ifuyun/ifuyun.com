@@ -30,8 +30,12 @@
             <div class="game-index">{{ (page() - 1) * pageSize() + i + 1 }}</div>
             <div class="game-title" [title]="game.title">{{ game.title }}</div>
             <div class="game-actions">
-              <div class="game-action"><a href="javascript:" (click)="play(game.id)">在线玩</a></div>
-              <div class="game-action"><a href="javascript:" (click)="download(game.id)">下载</a></div>
+              <div class="game-action">
+                <a href="javascript:" (click)="play(game.id)" data-google-vignette="false">在线玩</a>
+              </div>
+              <div class="game-action">
+                <a href="javascript:" (click)="download(game.id)" data-google-vignette="false">下载</a>
+              </div>
             </div>
           </div>
         }
