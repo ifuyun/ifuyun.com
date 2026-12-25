@@ -1,4 +1,5 @@
 export * from './ads.service';
+export * from './analytics.service';
 export * from './bot.service';
 export * from './conversation.service';
 export * from './category.service';

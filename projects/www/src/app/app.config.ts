@@ -5,12 +5,15 @@ import {
   ApplicationConfig,
   ErrorHandler,
   importProvidersFrom,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { provideClientHydration, withEventReplay, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { apiRequestInterceptor, AppConfigModule, GlobalErrorHandler } from 'common/core';
+import { apiRequestInterceptor, AppConfigModule, GA_GTM_ID, GlobalErrorHandler } from 'common/core';
+import { AnalyticsService } from 'common/services';
 import { environment } from 'env/environment';
 import { provideNzNoAnimation } from 'ng-zorro-antd/core/animation';
 import { provideNzI18n, zh_CN } from 'ng-zorro-antd/i18n';
@@ -56,6 +59,9 @@ export const appConfig: ApplicationConfig = {
         }
       })
     ),
+    provideAppInitializer(() => {
+      inject(AnalyticsService).init(GA_GTM_ID);
+    }),
     provideNzI18n(zh_CN),
     importProvidersFrom(FormsModule),
     provideNzIcons(icons),
