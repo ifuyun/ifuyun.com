@@ -6,7 +6,6 @@ import {
   COOKIE_KEY_UV_ID,
   DestroyService,
   ErrorService,
-  ErrorState,
   MEDIA_QUERY_THEME_DARK,
   PageIndexInfo,
   PlatformService,
@@ -17,7 +16,6 @@ import {
   UserAgentService
 } from 'common/core';
 import { LogActionType, LogTargetType, PostStatus, PostVisibility, Theme } from 'common/enums';
-import { ForbiddenComponent, NotFoundComponent, ServerErrorComponent } from 'common/error';
 import { IconMagicComponent, IconRssComponent, IconStarsComponent } from 'common/icons';
 import { PostVo, Wallpaper } from 'common/interfaces';
 import {
@@ -57,9 +55,6 @@ import { WallpaperModalComponent } from '../wallpaper/wallpaper-modal/wallpaper-
     MSiderComponent,
     SigninModalComponent,
     AiChatComponent,
-    NotFoundComponent,
-    ForbiddenComponent,
-    ServerErrorComponent,
     NzButtonModule,
     NzIconModule,
     NzDropdownDirective,
@@ -102,7 +97,6 @@ export class AppComponent implements OnInit, AfterViewInit {
   readonly isMobile = this.uaService.isMobile;
   readonly faviconUrl = this.appConfigService.faviconUrl;
   readonly adsImg = this.commonService.getCdnUrlPrefix() + '/assets/images/adimage.gif';
-  readonly errorState = signal<ErrorState | null>(null);
   readonly errorPage = signal(false);
   readonly isBodyCentered = signal(false);
   readonly siderVisible = signal(false);
@@ -238,7 +232,9 @@ export class AppComponent implements OnInit, AfterViewInit {
     });
     this.gameService.activeRomURL$.subscribe((romURL) => this.romURL.set(romURL));
     this.errorService.errorState$.subscribe((state) => {
-      this.errorState.set(state);
+      if (state.visible) {
+        this.message.error(state.message);
+      }
     });
 
     if (this.platform.isBrowser) {

@@ -1,66 +1,50 @@
-@let es = errorState();
 @let ii = indexInfo();
 @if (!errorPage()) {
-  @if (!es || !es.visible) {
-    @if (!isMobile) {
-      <lib-header/>
-      <div class="body-wrap">
-        <div class="body" [class.body-center]="isBodyCentered()">
-          <router-outlet/>
-        </div>
+  @if (!isMobile) {
+    <lib-header/>
+    <div class="body-wrap">
+      <div class="body" [class.body-center]="isBodyCentered()">
+        <router-outlet/>
       </div>
-      <lib-footer/>
-      <div class="tool-widget" nz-dropdown nzTrigger="hover" nzPlacement="topRight" [nzDropdownMenu]="toolMenu">
-        <button nz-button nzType="primary" nzShape="circle" nzSize="large"><fi-stars/></button>
-      </div>
-      @if (chatVisible()) {
-        <lib-ai-chat [(conversationId)]="conversationId"
-                     [prompt]="chatPrompt()"
-                     [post]="post()"
-                     [wallpaper]="wallpaper()"
-                     [targetType]="ii?.isPost ? 'post' : 'wallpaper'"
-                     (onClose)="closeChat()"/>
-      }
-      <lib-wallpaper-modal [visible]="wallpaperModalVisible()" (close)="closeWallpaperModal()"/>
-    } @else {
-      <div class="m-body-wrap" [class.open]="siderVisible()">
-        <lib-header/>
-        <div class="m-body">
-          <main class="m-main" [class.m-main-center]="isBodyCentered()">
-            <router-outlet/>
-          </main>
-          <lib-footer/>
-        </div>
-        @if (siderVisible()) {
-          <div class="m-mask m-mask-sider" (click)="closeSider()"></div>
-        }
-      </div>
-      <lib-m-sider/>
+    </div>
+    <lib-footer/>
+    <div class="tool-widget" nz-dropdown nzTrigger="hover" nzPlacement="topRight" [nzDropdownMenu]="toolMenu">
+      <button nz-button nzType="primary" nzShape="circle" nzSize="large"><fi-stars/></button>
+    </div>
+    @if (chatVisible()) {
+      <lib-ai-chat [(conversationId)]="conversationId"
+                   [prompt]="chatPrompt()"
+                   [post]="post()"
+                   [wallpaper]="wallpaper()"
+                   [targetType]="ii?.isPost ? 'post' : 'wallpaper'"
+                   (onClose)="closeChat()"/>
     }
-    @if (signinOptions().visible) {
-      <lib-signin-modal [closable]="signinOptions().closable" (close)="closeSigninModal()"/>
-    }
-    <img [ngSrc]="adsImg"
-         [style.display]="'none'"
-         (load)="checkAdsStatus(true)"
-         (error)="checkAdsStatus(false)"
-         alt=""
-         height="1"
-         width="1"/>
+    <lib-wallpaper-modal [visible]="wallpaperModalVisible()" (close)="closeWallpaperModal()"/>
   } @else {
-    <!--global errors-->
-    @switch (es.code) {
-      @case (403) {
-        <lib-forbidden [errorState]="es"/>
+    <div class="m-body-wrap" [class.open]="siderVisible()">
+      <lib-header/>
+      <div class="m-body">
+        <main class="m-main" [class.m-main-center]="isBodyCentered()">
+          <router-outlet/>
+        </main>
+        <lib-footer/>
+      </div>
+      @if (siderVisible()) {
+        <div class="m-mask m-mask-sider" (click)="closeSider()"></div>
       }
-      @case (404) {
-        <lib-not-found [errorState]="es"/>
-      }
-      @default {
-        <lib-server-error [errorState]="es"/>
-      }
-    }
+    </div>
+    <lib-m-sider/>
   }
+  @if (signinOptions().visible) {
+    <lib-signin-modal [closable]="signinOptions().closable" (close)="closeSigninModal()"/>
+  }
+  <img [ngSrc]="adsImg"
+       [style.display]="'none'"
+       (load)="checkAdsStatus(true)"
+       (error)="checkAdsStatus(false)"
+       alt=""
+       height="1"
+       width="1"/>
 } @else {
   <!--error pages-->
   <router-outlet/>

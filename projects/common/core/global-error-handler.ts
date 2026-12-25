@@ -1,5 +1,6 @@
 import { HttpStatusCode } from '@angular/common/http';
-import { ErrorHandler, Inject, Injectable, Optional, RESPONSE_INIT } from '@angular/core';
+import { ErrorHandler, inject, Injectable, RESPONSE_INIT } from '@angular/core';
+import { PlatformService } from 'common/core';
 import { AppConfigService } from './app-config.service';
 import { CustomError } from './custom-error';
 import { ErrorService } from './error.service';
@@ -7,14 +8,13 @@ import { Message } from './message.enum';
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
+  private readonly response = inject(RESPONSE_INIT);
+  private readonly platform = inject(PlatformService);
+  private readonly appConfigService = inject(AppConfigService);
+  private readonly errorService = inject(ErrorService);
+
   protected status?: number;
   protected message = '';
-
-  constructor(
-    @Optional() @Inject(RESPONSE_INIT) private readonly response: any,
-    private readonly appConfigService: AppConfigService,
-    private readonly errorService: ErrorService
-  ) {}
 
   handleError(error: Error | CustomError): void {
     const status = error instanceof CustomError ? error.getStatus() : HttpStatusCode.InternalServerError;
@@ -42,7 +42,12 @@ export class GlobalErrorHandler implements ErrorHandler {
     if (this.response) {
       this.response.status = this.status;
     }
-    if (this.appConfigService.isDev) {
+
+    const isDebug =
+      this.appConfigService.isDev ||
+      (this.platform.isBrowser && new URLSearchParams(location.search).get('debug') === '1');
+
+    if (isDebug) {
       console.error(
         `Time: %s\nStatus: %s\nMessage: %s\nStack: %s`,
         new Date(),
@@ -51,6 +56,7 @@ export class GlobalErrorHandler implements ErrorHandler {
         error instanceof CustomError ? '' : `\n${error.stack}`
       );
     }
+
     this.errorService.updateErrorState({
       code: this.status,
       message: this.message,

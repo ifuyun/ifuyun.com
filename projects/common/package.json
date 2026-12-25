@@ -1,4 +1,17 @@
 {
+  "exports": {
+    ".": "./public-api.ts",
+    "./components": "./components/public-api.ts",
+    "./core": "./core/public-api.ts",
+    "./enums": "./enums/public-api.ts",
+    "./error": "./error/public-api.ts",
+    "./icons": "./icons/public-api.ts",
+    "./interfaces": "./interfaces/public-api.ts",
+    "./middlewares": "./middlewares/public-api.ts",
+    "./pipes": "./pipes/public-api.ts",
+    "./services": "./services/public-api.ts",
+    "./utils": "./utils/public-api.ts"
+  },
   "name": "common",
   "version": "0.0.1",
   "scripts": {
@@ -8,9 +21,6 @@
     "@angular/common": "^19.2.10",
     "@angular/core": "^19.2.10",
     "@angular/forms": "^19.2.10"
-  },
-  "dependencies": {
-    "tslib": "^2.3.0"
   },
   "sideEffects": false
 }

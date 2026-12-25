@@ -16,7 +16,7 @@ export enum Message {
   ERROR_400 = 'Sorry, the request is invalid.',
   ERROR_403 = 'Sorry, you are not authorized to access this page.',
   ERROR_404 = 'Sorry, the page you visited does not exist.',
-  ERROR_500 = 'Sorry, there is an error on server.',
+  ERROR_500 = 'Sorry, an unknown error occurred. Please try again later.',
   SEARCH_KEYWORD_IS_NULL = '搜索词不能为空',
   USER_NOT_FOUND = 'User not exist.',
   USER_CHAT_IS_NOT_OWNER = '您不是对话的所有人，不能进行对话',
